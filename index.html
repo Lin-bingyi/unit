@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f1e8" />
+    <title>Sunrise Tasks</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand__mark">S</div>
+          <div>
+            <p class="brand__eyebrow">Task manager</p>
+            <h1>Sunrise Tasks</h1>
+          </div>
+        </div>
+
+        <section class="sidebar__panel">
+          <div class="section-heading">
+            <h2>檢視</h2>
+            <span id="task-total" class="pill">0</span>
+          </div>
+          <nav id="built-in-filters" class="filter-list" aria-label="Task filters"></nav>
+        </section>
+
+        <section class="sidebar__panel">
+          <div class="section-heading">
+            <h2>我的清單</h2>
+            <span id="list-total" class="pill">0</span>
+          </div>
+          <div id="custom-lists" class="filter-list"></div>
+          <form id="add-list-form" class="inline-form">
+            <input id="list-name-input" type="text" maxlength="40" placeholder="新增清單名稱" autocomplete="off" />
+            <button type="submit">新增</button>
+          </form>
+        </section>
+
+      </aside>
+
+      <main class="workspace">
+        <header class="hero">
+          <div>
+            <p class="hero__eyebrow">Today</p>
+            <h2 id="view-title">所有事項</h2>
+            <p id="view-subtitle" class="hero__subcopy">整理、追蹤、完成你每天最重要的事。</p>
+          </div>
+          <div id="stats" class="stats"></div>
+        </header>
+
+        <section class="toolbar">
+          <label class="search">
+            <span>搜尋</span>
+            <input id="search-input" type="search" placeholder="搜尋任務、備註或清單" />
+          </label>
+          <button id="clear-completed" class="ghost-button" type="button">清除已完成</button>
+        </section>
+
+        <section class="panel panel--calendar">
+          <div class="section-heading section-heading--wide">
+            <div>
+              <p class="section-eyebrow">Calendar</p>
+              <h3>行事曆</h3>
+            </div>
+            <div class="calendar-actions">
+              <button id="calendar-prev" class="ghost-button ghost-button--small" type="button">上個月</button>
+              <button id="calendar-today" class="ghost-button ghost-button--small" type="button">今天</button>
+              <button id="calendar-next" class="ghost-button ghost-button--small" type="button">下個月</button>
+              <button id="calendar-clear" class="ghost-button ghost-button--small" type="button">清除日期</button>
+            </div>
+          </div>
+
+          <div class="calendar-header">
+            <h4 id="calendar-month-label"></h4>
+            <p id="calendar-summary" class="calendar-summary"></p>
+          </div>
+
+          <div id="calendar-grid" class="calendar-grid" aria-label="Calendar month grid"></div>
+        </section>
+
+        <section class="panel panel--compose">
+          <div class="section-heading section-heading--wide">
+            <div>
+              <p class="section-eyebrow">New task</p>
+              <h3 id="form-title">新增任務</h3>
+            </div>
+            <button id="cancel-edit" class="ghost-button ghost-button--small hidden" type="button">取消編輯</button>
+          </div>
+
+          <form id="task-form" class="task-form">
+            <div class="task-form__row task-form__row--title">
+              <label>
+                <span>標題</span>
+                <input id="task-title" type="text" maxlength="120" placeholder="例如：整理下週簡報" required />
+              </label>
+            </div>
+
+            <div class="task-form__row">
+              <label>
+                <span>備註</span>
+                <textarea id="task-notes" rows="3" maxlength="400" placeholder="補充細節、連結或子步驟"></textarea>
+              </label>
+            </div>
+
+            <div class="task-form__grid">
+              <label>
+                <span>清單</span>
+                <select id="task-list-select"></select>
+              </label>
+              <label>
+                <span>到期日</span>
+                <input id="task-due-date" type="date" />
+              </label>
+              <label>
+                <span>優先度</span>
+                <select id="task-priority">
+                  <option value="normal">Normal</option>
+                  <option value="low">Low</option>
+                  <option value="high">High</option>
+                  <option value="urgent">Urgent</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="task-form__toggles">
+              <label class="toggle">
+                <input id="task-important" type="checkbox" />
+                <span>重要</span>
+              </label>
+              <label class="toggle">
+                <input id="task-my-day" type="checkbox" />
+                <span>加入我的一天</span>
+              </label>
+            </div>
+
+            <div class="task-form__actions">
+              <p id="form-status" class="form-status"></p>
+              <button id="task-submit" type="submit">新增任務</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading section-heading--wide">
+            <div>
+              <p class="section-eyebrow">Tasks</p>
+              <h3>任務清單</h3>
+            </div>
+            <span id="task-count" class="pill">0</span>
+          </div>
+          <div id="empty-state" class="empty-state hidden">
+            <h4>現在很安靜</h4>
+            <p>新增第一個任務，開始建立今天的節奏。</p>
+          </div>
+          <div id="task-list" class="task-list" aria-live="polite"></div>
+        </section>
+      </main>
+    </div>
+    <template id="task-template">
+      <article class="task-card">
+        <button class="task-card__complete" type="button" aria-label="完成任務"></button>
+        <div class="task-card__body">
+          <div class="task-card__topline">
+            <div class="task-card__title-wrap">
+              <h4 class="task-card__title"></h4>
+              <button class="task-card__important" type="button" aria-label="切換重要"></button>
+            </div>
+            <div class="task-card__actions">
+              <button class="task-card__edit" type="button">編輯</button>
+              <button class="task-card__delete" type="button">刪除</button>
+            </div>
+          </div>
+          <p class="task-card__notes"></p>
+          <div class="task-card__meta">
+            <span class="task-chip task-chip--list"></span>
+            <span class="task-chip task-chip--due"></span>
+            <span class="task-chip task-chip--priority"></span>
+          </div>
+        </div>
+      </article>
+    </template>
+    <script>
+      if (location.protocol === 'file:') {
+        document.body.classList.add('is-file-mode');
+      }
+    </script>
+  </body>
+</html>
